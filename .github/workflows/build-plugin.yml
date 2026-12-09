@@ -1,0 +1,89 @@
+name: Build Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      zip_name: ${{ steps.zipname.outputs.zip_name }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Check tag matches package.json version
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
+            exit 1
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build Plugin
+        run: npm run build
+
+      - name: Set zip name
+        id: zipname
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY##*/}"
+          echo "zip_name=${REPO_NAME}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Zip build output
+        env:
+          ZIP_NAME: ${{ steps.zipname.outputs.zip_name }}
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY##*/}"
+          mv dist "$REPO_NAME"
+          zip -r "$ZIP_NAME" "$REPO_NAME"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-zip
+          path: ${{ steps.zipname.outputs.zip_name }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-zip
+          path: .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ needs.build.outputs.zip_name }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
