@@ -1,5 +1,5 @@
 {
-  "name": "chat-engine-plugin",
+  "name": "rocket.chat",
   "version": "1.0.0",
   "description": "Rocket.Chat integration show the interface during calls",
   "scripts": {
