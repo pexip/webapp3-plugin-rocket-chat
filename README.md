@@ -15,8 +15,8 @@ can get more information about how to configure both in the
 
 ### Configuration requirements starting from Infinity v37
 
-The `id` of the plugin in the manifest should be `chat-engine-plugin` to support
-the new Widget concept.
+The `id` of the plugin in the manifest should be `rocket.chat` to support the
+new Widget concept.
 
 In addition, because of the tightened security in v37,
 `"sandboxValues": ["allow-same-origin", "allow-forms"]` needs to be added to the
@@ -32,7 +32,7 @@ Your manifest will now look something like the following.
   ...
   "plugins": [
     {
-      "id": "chat-engine-plugin",
+      "id": "rocket.chat",
       "src": "...",
       "sandboxValues": ["allow-same-origin", "allow-forms"]
     }
