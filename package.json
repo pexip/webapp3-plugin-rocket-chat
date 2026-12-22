@@ -1,6 +1,6 @@
 {
   "name": "rocket.chat",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Rocket.Chat integration show the interface during calls",
   "scripts": {
     "start": "vite",
