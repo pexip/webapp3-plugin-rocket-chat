@@ -5,9 +5,15 @@ export default [
   eslintConfigLove,
   eslintConfigPrettier,
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ['vite.config.ts'],
     rules: {
-      'no-console': ['error', { allow: ['log', 'warn', 'error'] }]
+      'no-console': ['error', { allow: ['error'] }]
+    }
+  },
+  {
+    files: ['src/logger.ts'],
+    rules: {
+      'no-console': 'off'
     }
   },
   {

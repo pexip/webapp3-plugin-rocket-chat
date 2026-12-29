@@ -1,5 +1,6 @@
 import { registerPlugin } from '@pexip/plugin-api'
 import { rcicon } from './icon'
+import { logger } from './logger'
 
 const {
   VITE_PLUGIN_NAME: pluginName,
@@ -11,7 +12,7 @@ const {
 const [majorVersion] = pluginVersion.split('.')
 const version = Number(majorVersion)
 
-console.log(
+logger.info(
   `Webapp3 plugin ${pluginName} v${pluginVersion} (${gitHash}, ${buildDate})`
 )
 
@@ -21,7 +22,7 @@ const urlParams = new URLSearchParams(window.parent.location.search)
 const rid = decodeURIComponent(urlParams.get('rid') ?? '')
 
 if (rid === '') {
-  console.error(
+  logger.error(
     'RC discussion link (rid) value not present, not loading the button'
   )
 } else {
